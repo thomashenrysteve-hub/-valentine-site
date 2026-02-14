@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Valentine 💫</title>
+
+  <style>
+    :root{
+      --card: rgba(255,255,255,.78);
+      --card2: rgba(0,0,0,.35);
+      --text: #111;
+      --yes: #22c55e;
+      --no: #ef4444;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+      color:var(--text);
+      background:#0b0b12;
+    }
+
+    /* Background image (Abi+Jobi) */
+    .bg{
+      position:fixed;
+      inset:0;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,.55)),
+        url("bg.jpg") center/cover no-repeat;
+      transform: scale(1.03);
+      filter: blur(2px) saturate(1.05);
+    }
+
+    /* floating overlay particles container */
+    .fx{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+    }
+
+    .card{
+      width:min(560px, 92vw);
+      border-radius:24px;
+      padding:26px;
+      position:relative;
+      z-index:3;
+      box-shadow: 0 18px 55px rgba(0,0,0,.35);
+      border:1px solid rgba(255,255,255,.35);
+      backdrop-filter: blur(10px);
+    }
+
+    .ask{
+      background: var(--card);
+      text-align:center;
+    }
+
+    h1{
+      margin:0 0 10px;
+      font-size:28px;
+      letter-spacing:.2px;
+    }
+    p{
+      margin:0 0 14px;
+      line-height:1.4;
+      opacity:.9;
+    }
+
+    .row{
+      display:flex;
+      justify-content:center;
+      gap:14px;
+      flex-wrap:wrap;
+      margin-top:16px;
+      position:relative;
+      min-height:64px; /* space for moving NO button */
+    }
+
+    button{
+      border:0;
+      padding:14px 22px;
+      border-radius:14px;
+      font-size:18px;
+      font-weight:800;
+      cursor:pointer;
+      box-shadow: 0 12px 28px rgba(0,0,0,.2);
+      transition: transform .12s ease;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:active{transform:scale(.98)}
+
+    #yesBtn{
+      background: var(--yes);
+      color:white;
+    }
+    #noBtn{
+      background: var(--no);
+      color:white;
+      position:absolute; /* lets it escape */
+      left: 55%;
+      top: 0%;
+    }
+
+    .hint{
+      margin-top:10px;
+      font-size:13px;
+      opacity:.75;
+    }
+
+    /* WIN screen */
+    .hidden{display:none}
+
+    .win{
+      background: rgba(255,255,255,.18);
+      color: #fff;
+      text-align:center;
+    }
+    .win h1{color:#fff}
+    .win p{color: rgba(255,255,255,.92)}
+    .badge{
+      display:inline-block;
+      margin-top:8px;
+      padding:8px 12px;
+      border-radius:999px;
+      background: rgba(255,255,255,.18);
+      border:1px solid rgba(255,255,255,.22);
+      font-weight:800;
+    }
+
+    .photoWrap{
+      margin-top:14px;
+      border-radius:18px;
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,.25);
+      box-shadow: 0 14px 35px rgba(0,0,0,.35);
+      background: rgba(0,0,0,.25);
+    }
+    img{
+  width:100%;
+  height:auto;
+  display:block;
+  object-fit:contain;
+}
+
+
+    .btnDark{
+      background:#111;
+      color:#fff;
+    }
+
+    /* ⭐ Stars */
+    .star{
+      position:absolute;
+      top:-20px;
+      font-size:14px;
+      opacity:.85;
+      animation: fall linear forwards;
+      text-shadow: 0 0 10px rgba(255,255,255,.55);
+    }
+    @keyframes fall{
+      to{
+        transform: translateY(110vh) rotate(240deg);
+        opacity: 0;
+      }
+    }
+
+    /* 🦋 Butterflies */
+    .butterfly{
+      position:absolute;
+      left:-60px;
+      top: 20vh;
+      width:42px;
+      height:42px;
+      display:grid;
+      place-items:center;
+      font-size:26px;
+      opacity:.95;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,.35));
+      animation: flyAcross linear forwards;
+    }
+    .butterfly img{
+      width:42px;
+      height:42px;
+      object-fit:contain;
+      display:block;
+    }
+    @keyframes flyAcross{
+      to{
+        transform: translateX(120vw) translateY(-30vh) rotate(12deg);
+        opacity: 0.2;
+      }
+    }
+
+    /* small entrance pop */
+    .pop{
+      animation: pop .25s ease-out;
+    }
+    @keyframes pop{
+      from{transform: scale(.96); opacity:.7}
+      to{transform: scale(1); opacity:1}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg"></div>
+  <div class="fx" id="fx"></div>
+
+  <!-- ASK SCREEN -->
+  <div class="card ask pop" id="askCard">
+    <h1>Does Abi love Jobi? 💘</h1>
+    <p>Be honest 😌</p>
+
+    <div class="row" id="btnArea">
+      <button id="yesBtn">YES 😍</button>
+      <button id="noBtn">NO 🙄</button>
+    </div>
+
+    <div class="hint">Try clicking “NO” 😏</div>
+  </div>
+
+  <!-- WIN SCREEN -->
+  <div class="card win hidden pop" id="winCard">
+    <h1>YEAHHH 💎✨</h1>
+    <p>You got the gem in your life 💗<br/>Happy Valentine’s Day!</p>
+    <span class="badge">Abi + Jobi = 🫶</span>
+
+    <div class="photoWrap">
+      <img src="photo.jpg" alt="Abi and Jobi"
+           onerror="this.style.display='none';" />
+    </div>
+
+    <div class="row" style="margin-top:16px;">
+      <button class="btnDark" id="againBtn">Play again 🔁</button>
+    </div>
+  </div>
+
+  <script>
+    const askCard = document.getElementById("askCard");
+    const winCard = document.getElementById("winCard");
+    const yesBtn  = document.getElementById("yesBtn");
+    const noBtn   = document.getElementById("noBtn");
+    const againBtn= document.getElementById("againBtn");
+    const btnArea = document.getElementById("btnArea");
+    const fx      = document.getElementById("fx");
+
+    let starsTimer = null;
+    let butterfliesTimer = null;
+
+    // Put NO button near YES button at start (inside the button area)
+    function placeNoInitial(){
+      // area bounds (relative positioning works because row is relative)
+      const areaRect = btnArea.getBoundingClientRect();
+      // position NO a bit to the right
+      noBtn.style.left = "58%";
+      noBtn.style.top  = "0%";
+    }
+
+    function moveNoAway(){
+      const areaRect = btnArea.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+
+      const padding = 6;
+      // allowed space inside row
+      const maxX = areaRect.width - btnRect.width - padding;
+      const maxY = areaRect.height - btnRect.height - padding;
+
+      // random new position
+      const x = Math.max(padding, Math.random() * maxX);
+      const y = Math.max(0, Math.random() * Math.max(0, maxY));
+
+      // convert to row-relative by using px
+      noBtn.style.left = x + "px";
+      noBtn.style.top  = y + "px";
+
+      // quick wiggle
+      noBtn.style.transform = "translateY(-2px)";
+      setTimeout(()=> noBtn.style.transform = "translateY(0px)", 90);
+    }
+
+    // Escape on desktop hover and mobile touch
+    noBtn.addEventListener("mouseenter", moveNoAway);
+    noBtn.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      moveNoAway();
+    }, {passive:false});
+    noBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      moveNoAway();
+    });
+
+    // ----- Effects (stars + butterflies) -----
+    function spawnStar(){
+      const s = document.createElement("div");
+      s.className = "star";
+      s.textContent = Math.random() > 0.5 ? "✦" : "★";
+      s.style.left = Math.random() * 100 + "vw";
+      const dur = 3 + Math.random()*4; // 3-7s
+      s.style.animationDuration = dur + "s";
+      s.style.fontSize = (10 + Math.random()*14) + "px";
+      s.style.opacity = (0.45 + Math.random()*0.55);
+      fx.appendChild(s);
+      setTimeout(()=> s.remove(), dur*1000 + 200);
+    }
+
+    function spawnButterfly(){
+      const b = document.createElement("div");
+      b.className = "butterfly";
+
+      // If you add butterfly.png in the folder, it will use it. If not, emoji 🦋.
+      const img = new Image();
+      img.src = "butterfly.png";
+      img.onload = () => {
+        b.innerHTML = "";
+        b.appendChild(img);
+      };
+      img.onerror = () => {
+        b.textContent = "🦋";
+      };
+
+      b.style.top = (20 + Math.random()*65) + "vh";
+      const dur = 6 + Math.random()*6; // 6-12s
+      b.style.animationDuration = dur + "s";
+      b.style.transform = `translateX(0) translateY(0) rotate(${(Math.random()*12)-6}deg)`;
+      fx.appendChild(b);
+      setTimeout(()=> b.remove(), dur*1000 + 200);
+    }
+
+    function startWinEffects(){
+      // stars more frequent
+      starsTimer = setInterval(spawnStar, 180);
+      // butterflies
+      butterfliesTimer = setInterval(spawnButterfly, 900);
+
+      // spawn a few instantly
+      for(let i=0;i<12;i++) setTimeout(spawnStar, i*70);
+      for(let i=0;i<3;i++) setTimeout(spawnButterfly, i*300);
+    }
+
+    function stopWinEffects(){
+      clearInterval(starsTimer);
+      clearInterval(butterfliesTimer);
+      starsTimer = null;
+      butterfliesTimer = null;
+      // clear existing particles
+      fx.innerHTML = "";
+    }
+
+    // YES -> switch screen
+    yesBtn.addEventListener("click", () => {
+      askCard.classList.add("hidden");
+      winCard.classList.remove("hidden");
+      startWinEffects();
+    });
+
+    // Play again
+    againBtn.addEventListener("click", () => {
+      stopWinEffects();
+      winCard.classList.add("hidden");
+      askCard.classList.remove("hidden");
+      placeNoInitial();
+    });
+
+    window.addEventListener("load", placeNoInitial);
+    window.addEventListener("resize", placeNoInitial);
+  </script>
+</body>
+</html>
